@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MortgagePulse Intel | Market Risk & M&A Analytics</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae2fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#2563eb', // Standard Fintech Blue
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+              950: '#070a13',
+            },
+            slate: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              650: '#475569',
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="h-full font-sans antialiased overflow-hidden flex flex-col md:flex-row bg-[#f3f6fa]">
+  <!-- Soft Ambient Glows (Very subtle for light theme) -->
+  <div class="fixed -top-40 -left-40 w-96 h-96 bg-brand-500/5 rounded-full blur-[128px] pointer-events-none"></div>
+  <div class="fixed bottom-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-[128px] pointer-events-none"></div>
+
+  <!-- Sidebar (Desktop) -->
+  <aside class="hidden md:flex flex-col w-64 bg-white border-r border-slate-200/80 flex-shrink-0 z-20 shadow-sm">
+    <div class="h-16 flex items-center px-6 border-b border-slate-100 gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-brand-600/20">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-sm tracking-wide text-slate-900 uppercase">MortgagePulse <span class="text-brand-600">Intel</span></h1>
+        <p class="text-[10px] text-slate-500 font-medium">Risk & Consolidation Hub</p>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-brand-50 text-brand-700 border border-brand-100 shadow-sm shadow-brand-100/50">
+        <i data-lucide="layout-dashboard" class="w-4.5 h-4.5"></i>
+        <span>Market Intelligence</span>
+      </button>
+
+      <button onclick="switchTab('defaults')" id="nav-defaults" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent">
+        <i data-lucide="alert-octagon" class="w-4.5 h-4.5"></i>
+        <span>Credit & Default Risk</span>
+      </button>
+
+      <button onclick="switchTab('ma')" id="nav-ma" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent">
+        <i data-lucide="shuffle" class="w-4.5 h-4.5"></i>
+        <span>M&A & Consolidation</span>
+      </button>
+
+      <button onclick="switchTab('research')" id="nav-research" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent">
+        <i data-lucide="search" class="w-4.5 h-4.5"></i>
+        <span>Company Research</span>
+      </button>
+    </nav>
+
+    <!-- System Status Footer -->
+    <div class="p-4 border-t border-slate-100 bg-slate-50/40">
+      <div class="flex items-center gap-3 p-2 rounded-lg bg-white border border-slate-200/60 shadow-xs">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0 ml-1"></div>
+        <div class="overflow-hidden">
+          <p class="text-[11px] font-bold text-slate-800 truncate">Active Node: Primary</p>
+          <p class="text-[9px] text-slate-500 font-medium truncate">v1.3.0-Risk Engine Active</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer / Menu Panel -->
+  <header class="md:hidden flex items-center justify-between px-4 h-14 bg-white border-b border-slate-200/80 z-20 flex-shrink-0 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center text-white shadow-xs">
+        <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+      </div>
+      <span class="font-bold text-xs tracking-wider uppercase text-slate-900">MortgagePulse <span class="text-brand-600">Intel</span></span>
+    </div>
+    
+    <button onclick="toggleMobileMenu()" class="p-2 text-slate-500 hover:text-slate-850 rounded-lg hover:bg-slate-50 focus:outline-none">
+      <i data-lucide="menu" id="mobile-menu-icon" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Mobile Navigation Dropdown -->
+  <div id="mobile-menu" class="hidden md:hidden fixed inset-x-0 top-14 bg-white border-b border-slate-200/90 z-10 flex flex-col p-4 gap-2 shadow-lg transition-all duration-300">
+    <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <span>Market Intelligence</span>
+    </button>
+    <button onclick="switchTab('defaults'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 border border-transparent">
+      <i data-lucide="alert-octagon" class="w-4 h-4"></i>
+      <span>Credit & Default Risk</span>
+    </button>
+    <button onclick="switchTab('ma'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 border border-transparent">
+      <i data-lucide="shuffle" class="w-4 h-4"></i>
+      <span>M&A & Consolidation</span>
+    </button>
+    <button onclick="switchTab('research'); toggleMobileMenu()" class="mobile-nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 border border-transparent">
+      <i data-lucide="search" class="w-4 h-4"></i>
+      <span>Company Research</span>
+    </button>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-y-auto relative pb-16 md:pb-0">
+    <!-- Top Bar -->
+    <div class="hidden md:flex items-center justify-between px-8 h-16 border-b border-slate-200/60 bg-white/40 z-10 flex-shrink-0">
+      <div class="flex items-center gap-4">
+        <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-semibold flex items-center gap-1.5 border border-emerald-250/50">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Feed Active
+        </span>
+        <span class="text-slate-500 text-xs flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          Fannie/Freddie Direct API Connected
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="current-date-time" class="text-slate-600 text-xs font-semibold">May 23, 2026</span>
+        <div class="h-4 w-px bg-slate-200"></div>
+        <button class="relative p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-105">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span class="absolute top-1 right-1 w-1.5 h-1.5 bg-brand-650 rounded-full animate-bounce"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Tab Containers -->
+    <div class="flex-1 p-4 md:p-8 space-y-6 overflow-y-auto">
+      
+      <!-- SCREEN 1: MORTGAGE INTELLIGENCE DASHBOARD -->
+      <section id="screen-dashboard" class="space-y-6">
+        <!-- Title and Brief Summary -->
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
+            <i data-lucide="globe" class="text-brand-600 w-6 h-6"></i>
+            Mortgage Market Intelligence
+          </h2>
+          <p class="text-slate-500 text-xs md:text-sm">Real-time secondary market monitoring, interactive 6-month historical interest rate graphs, and macroeconomic policy scenario forecasting.</p>
+        </div>
+
+        <!-- KPI Ticker Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <!-- KPI 1 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative group overflow-hidden">
+            <div class="absolute -right-2 -bottom-2 w-14 h-14 bg-brand-500/5 rounded-full blur-xl group-hover:bg-brand-500/10 transition-colors duration-300"></div>
+            <div class="flex justify-between items-start">
+              <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">30-YR FIXED AVERAGE</span>
+              <span class="p-1 rounded bg-rose-50 text-rose-700 border border-rose-100 text-[9px] font-bold flex items-center gap-0.5">
+                <i data-lucide="trending-up" class="w-2.5 h-2.5"></i> +0.12%
+              </span>
+            </div>
+            <div class="mt-2 md:mt-3">
+              <span class="text-xl md:text-2xl font-black tracking-tight text-slate-900" id="kpi-rate">6.51%</span>
+              <p class="text-[9px] md:text-2xs text-slate-400 mt-0.5">National conforming limit average</p>
+            </div>
+          </div>
+          <!-- KPI 2 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative group overflow-hidden">
+            <div class="absolute -right-2 -bottom-2 w-14 h-14 bg-cyan-500/5 rounded-full blur-xl group-hover:bg-cyan-500/10 transition-colors duration-300"></div>
+            <div class="flex justify-between items-start">
+              <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">10-YR TREASURY YIELD</span>
+              <span class="p-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-bold flex items-center gap-0.5">
+                <i data-lucide="trending-down" class="w-2.5 h-2.5"></i> -0.04%
+              </span>
+            </div>
+            <div class="mt-2 md:mt-3">
+              <span class="text-xl md:text-2xl font-black tracking-tight text-slate-900" id="kpi-treasury">4.28%</span>
+              <p class="text-[9px] md:text-2xs text-slate-400 mt-0.5">Primary market cost anchor</p>
+            </div>
+          </div>
+          <!-- KPI 3 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative group overflow-hidden">
+            <div class="absolute -right-2 -bottom-2 w-14 h-14 bg-emerald-600/5 rounded-full blur-xl group-hover:bg-emerald-600/10 transition-colors duration-300"></div>
+            <div class="flex justify-between items-start">
+              <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">MARKET SENTIMENT</span>
+              <span class="p-1 rounded bg-brand-50 text-brand-700 border border-brand-100 text-[9px] font-bold flex items-center">
+                MODERATE
+              </span>
+            </div>
+            <div class="mt-2 md:mt-3">
+              <span class="text-xl md:text-2xl font-black tracking-tight text-slate-900" id="kpi-sentiment">Moderate Bullish</span>
+              <p class="text-[9px] md:text-2xs text-slate-400 mt-0.5">Investor risk tolerance index</p>
+            </div>
+          </div>
+          <!-- KPI 4 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative group overflow-hidden">
+            <div class="absolute -right-2 -bottom-2 w-14 h-14 bg-brand-500/5 rounded-full blur-xl group-hover:bg-brand-500/10 transition-colors duration-300"></div>
+            <div class="flex justify-between items-start">
+              <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">DELINQUENCY RISK</span>
+              <span class="p-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-bold flex items-center">
+                STABLE
+              </span>
+            </div>
+            <div class="mt-2 md:mt-3">
+              <span class="text-xl md:text-2xl font-black tracking-tight text-slate-900" id="kpi-delinquency">1.84%</span>
+              <p class="text-[9px] md:text-2xs text-slate-400 mt-0.5">Historically stable default levels</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Forecasting Model & Economics Simulator Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Main Rate Chart -->
+          <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-3xl p-4 md:p-6 shadow-sm flex flex-col">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="line-chart" class="text-brand-600 w-4 h-4"></i>
+                  6-Month Interest Rate Trends & Projections
+                </h3>
+                <p class="text-slate-500 text-xs mt-0.5">Historical rates (Dec 25 - May 26) with simulated forecasts</p>
+              </div>
+              
+              <!-- Simulation Selector Buttons -->
+              <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button onclick="triggerScenario('baseline')" id="btn-scenario-baseline" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-xs border border-slate-200/50">
+                  Baseline
+                </button>
+                <button onclick="triggerScenario('hike')" id="btn-scenario-hike" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all">
+                  Fed Hike (+50bps)
+                </button>
+                <button onclick="triggerScenario('cut')" id="btn-scenario-cut" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition-all">
+                  Fed Cut (-50bps)
+                </button>
+                <button onclick="triggerScenario('inflation')" id="btn-scenario-inflation" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-rose-600 transition-all text-rose-500">
+                  Stagflation
+                </button>
+              </div>
+            </div>
+
+            <!-- Chart Display -->
+            <div class="flex-1 min-h-[280px] relative">
+              <canvas id="rateForecastChart"></canvas>
+            </div>
+            
+            <!-- Economy Sliders Overlay -->
+            <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/60 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-650">
+                  <span>Inflation Rate (CPI)</span>
+                  <span id="slider-val-cpi" class="text-brand-600 font-extrabold">3.1%</span>
+                </div>
+                <input type="range" id="slider-cpi" min="1" max="8" step="0.1" value="3.1" class="accent-brand-600 bg-slate-250 rounded-lg h-1" oninput="updateEconomicModel()">
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-650">
+                  <span>Fed Funds Target</span>
+                  <span id="slider-val-fed" class="text-brand-600 font-extrabold">5.25%</span>
+                </div>
+                <input type="range" id="slider-fed" min="2" max="7" step="0.25" value="5.25" class="accent-brand-600 bg-slate-250 rounded-lg h-1" oninput="updateEconomicModel()">
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between text-[11px] font-semibold text-slate-650">
+                  <span>Treasury Spread</span>
+                  <span id="slider-val-spread" class="text-brand-600 font-extrabold">2.38%</span>
+                </div>
+                <input type="range" id="slider-spread" min="1" max="4" step="0.01" value="2.38" class="accent-brand-600 bg-slate-250 rounded-lg h-1" oninput="updateEconomicModel()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Market Sentiment and Refinance Gauge -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col gap-6">
+            <!-- Sentiment Section -->
+            <div class="flex flex-col items-center text-center">
+              <h3 class="text-xs uppercase tracking-wider text-slate-500 font-bold self-start">Market Sentiment Gauge</h3>
+              <div class="relative w-44 h-24 mt-4 overflow-hidden flex items-center justify-center">
+                <!-- Gauge Semi-Circle -->
+                <div class="absolute inset-0 rounded-t-full border-[12px] border-slate-100 flex items-end justify-center"></div>
+                <div id="sentiment-gauge-fill" class="absolute inset-0 rounded-t-full border-[12px] border-t-brand-500 border-r-brand-500 border-l-transparent border-b-transparent transform rotate-[45deg] origin-bottom transition-all duration-700"></div>
+                <!-- Needle -->
+                <div id="sentiment-needle" class="absolute bottom-0 w-2 h-16 bg-slate-800 rounded-full origin-bottom transform rotate-[30deg] transition-all duration-700 shadow-md"></div>
+                <div class="absolute bottom-0 w-4 h-4 bg-white rounded-full border border-slate-200 shadow-xs"></div>
+              </div>
+              <span id="sentiment-gauge-lbl" class="text-lg font-bold text-slate-900 mt-3">Moderate Bullish</span>
+              <p class="text-2xs text-slate-500 max-w-[200px] mt-1">Geopolitical oil shocks and sticky inflation balance investor yields expectations.</p>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Rate Lock Advisory Panel -->
+            <div class="flex-1 flex flex-col justify-between">
+              <h3 class="text-xs uppercase tracking-wider text-slate-500 font-bold mb-3">AI Lock Advisory</h3>
+              <div class="p-4 rounded-2xl bg-brand-50 border border-brand-100 flex items-start gap-3">
+                <div class="p-2 rounded-xl bg-brand-500/10 text-brand-650">
+                  <i data-lucide="key" class="w-4 h-4 text-brand-600"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-brand-800">Recommended Action: FLOAT</h4>
+                  <p class="text-3xs text-slate-500 mt-1 leading-relaxed">Conforming loan lock conditions support floating if timelines permit, as secondary spread valuations show soft compression trends.</p>
+                </div>
+              </div>
+
+              <!-- Refi Probability indicator -->
+              <div class="mt-4 space-y-2">
+                <div class="flex justify-between text-2xs font-semibold">
+                  <span class="text-slate-500">Refinance Activity Probability</span>
+                  <span id="refi-prob-pct" class="text-emerald-600">65% (Moderate)</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="refi-prob-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-700" style="width: 65%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- News Engine & AI Briefing Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- News Feeds -->
+          <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="newspaper" class="text-brand-600 w-4.5 h-4.5"></i>
+                  Mortgage Regulatory & Market Feeds
+                </h3>
+                <p class="text-slate-500 text-xs mt-0.5">Real-time alerts tracked from institutional and federal sources</p>
+              </div>
+              <button onclick="refreshNews()" class="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-50">
+                <i data-lucide="refresh-cw" class="w-4 h-4" id="news-refresh-icon"></i>
+              </button>
+            </div>
+
+            <!-- News Cards Container -->
+            <div class="space-y-3 overflow-y-auto max-h-[300px] pr-1" id="news-feed-container">
+              <!-- Rendered dynamically in dashboard.js -->
+            </div>
+          </div>
+
+          <!-- AI Morning Executive Briefing -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+              <i data-lucide="sparkles" class="text-amber-500 w-4.5 h-4.5 animate-pulse"></i>
+              Executive Morning Briefing
+            </h3>
+            <div class="flex-1 p-4 rounded-2xl bg-slate-50 border border-slate-200/60 text-slate-650 text-xs space-y-3 overflow-y-auto leading-relaxed max-h-[300px]" id="briefing-box">
+              <!-- Rendered dynamically in dashboard.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: CREDIT & DEFAULT RISK (FORECLOSURES & BANKRUPTCIES) -->
+      <section id="screen-defaults" class="hidden space-y-6">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
+            <i data-lucide="alert-octagon" class="text-brand-600 w-6 h-6"></i>
+            Credit, Delinquency & Default Risk
+          </h2>
+          <p class="text-slate-500 text-xs md:text-sm">Monitor mortgage loan performance metrics, foreclosure start timelines, and consumer/corporate bankruptcy filings under current macro rates.</p>
+        </div>
+
+        <!-- KPI Ticker for Default Risk -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI 1 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative overflow-hidden">
+            <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">30-DAY DELINQUENCY RATE</span>
+            <div class="mt-2.5">
+              <span class="text-xl md:text-2xl font-black text-slate-900" id="kpi-dq-30">1.45%</span>
+              <span class="text-[9px] text-amber-600 font-bold ml-1.5 flex items-center gap-0.5 inline-flex">
+                <i data-lucide="trending-up" class="w-2.5 h-2.5"></i> +0.08%
+              </span>
+              <p class="text-[9px] text-slate-400 mt-1">Conforming portfolios stress warning</p>
+            </div>
+          </div>
+          <!-- KPI 2 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative overflow-hidden">
+            <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">90-DAY DEFAULT RATE</span>
+            <div class="mt-2.5">
+              <span class="text-xl md:text-2xl font-black text-slate-900" id="kpi-dq-90">0.39%</span>
+              <span class="text-[9px] text-emerald-600 font-bold ml-1.5 flex items-center gap-0.5 inline-flex">
+                <i data-lucide="minus" class="w-2.5 h-2.5"></i> Flat
+              </span>
+              <p class="text-[9px] text-slate-400 mt-1">Serious default transitions ratio</p>
+            </div>
+          </div>
+          <!-- KPI 3 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative overflow-hidden">
+            <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">FORECLOSURE STARTS</span>
+            <div class="mt-2.5">
+              <span class="text-xl md:text-2xl font-black text-slate-900" id="kpi-foreclosures">24,500</span>
+              <span class="text-[9px] text-rose-600 font-bold ml-1.5 flex items-center gap-0.5 inline-flex">
+                <i data-lucide="trending-up" class="w-2.5 h-2.5"></i> +4.2%
+              </span>
+              <p class="text-[9px] text-slate-400 mt-1">Monthly national foreclosure starts</p>
+            </div>
+          </div>
+          <!-- KPI 4 -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-xs relative overflow-hidden">
+            <span class="text-slate-500 text-[10px] md:text-xs font-semibold tracking-wide">BANKRUPTCY FILINGS</span>
+            <div class="mt-2.5">
+              <span class="text-xl md:text-2xl font-black text-slate-900" id="kpi-bankruptcies">38,900</span>
+              <span class="text-[9px] text-rose-600 font-bold ml-1.5 flex items-center gap-0.5 inline-flex">
+                <i data-lucide="trending-up" class="w-2.5 h-2.5"></i> +5.8%
+              </span>
+              <p class="text-[9px] text-slate-400 mt-1">Monthly total consumer Chapter filings</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Foreclosure details & Bankruptcy charts layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Foreclosures Trend Forecasting and Metrics -->
+          <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[420px]">
+            <div>
+              <div class="flex justify-between items-start gap-4 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="text-brand-600 w-4 h-4"></i>
+                    Foreclosure Liquidation Starts Forecast
+                  </h3>
+                  <p class="text-slate-500 text-xs mt-0.5">Calculated expected foreclosure shifts driven by macroeconomic settings</p>
+                </div>
+                <span class="text-xs bg-rose-50 text-rose-700 border border-rose-100 px-2.5 py-1 rounded-full font-bold" id="foreclosure-warning-level">
+                  Moderate Risk
+                </span>
+              </div>
+
+              <!-- Delinquency Progression Bars -->
+              <div class="space-y-4 mt-6">
+                <!-- 30-Day -->
+                <div>
+                  <div class="flex justify-between text-2xs font-semibold mb-1">
+                    <span class="text-slate-500">30-Day Delinquency (Early Stage Stress)</span>
+                    <span id="bar-val-dq30" class="text-slate-800 font-bold">1.45%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="bar-fill-dq30" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 25%"></div>
+                  </div>
+                </div>
+                <!-- 60-Day -->
+                <div>
+                  <div class="flex justify-between text-2xs font-semibold mb-1">
+                    <span class="text-slate-500">60-Day Delinquency (Critical Transition)</span>
+                    <span id="bar-val-dq60" class="text-slate-800 font-bold">0.58%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="bar-fill-dq60" class="h-full bg-orange-500 rounded-full transition-all duration-500" style="width: 15%"></div>
+                  </div>
+                </div>
+                <!-- 90-Day+ Default -->
+                <div>
+                  <div class="flex justify-between text-2xs font-semibold mb-1">
+                    <span class="text-slate-500">90-Day+ Default (Pre-Foreclosure Starts)</span>
+                    <span id="bar-val-dq90" class="text-slate-800 font-bold">0.39%</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="bar-fill-dq90" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 8%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk Engine Recommendations -->
+            <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/60 flex items-start gap-3">
+              <div class="p-2 rounded-xl bg-brand-500/10 text-brand-700">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-brand-650"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">Default Mitigation Alert</h4>
+                <p class="text-3xs text-slate-500 mt-1 leading-relaxed" id="defaults-risk-rec">Current borrowing costs at 6.51% are starting to strain adjustable-rate mortgages (ARMs) reset intervals. Advise portfolio managers to accelerate Loss Mitigation outreach templates for accounts transitioning past 45 days delinquent.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consumer and Corporate Bankruptcies Panel -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[420px]">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i data-lucide="scale" class="text-brand-600 w-4.5 h-4.5"></i>
+                Chapter Filings Monitor
+              </h3>
+              <p class="text-slate-500 text-xs mb-5">Monthly distribution of retail consumer and commercial developer bankruptcy reports.</p>
+
+              <!-- Bankruptcy Segment List -->
+              <div class="space-y-4">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Chapter 7 (Liquidation)</span>
+                    <span class="text-xs text-slate-400 mt-0.5 block">Total assets sold for debt relief</span>
+                  </div>
+                  <span class="text-sm font-extrabold text-slate-900" id="val-bk-ch7">22,400</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Chapter 13 (Wage Earner Plan)</span>
+                    <span class="text-xs text-slate-400 mt-0.5 block">Structured court repayments</span>
+                  </div>
+                  <span class="text-sm font-extrabold text-slate-900" id="val-bk-ch13">15,800</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Chapter 11 (Corporate Restructure)</span>
+                    <span class="text-xs text-slate-400 mt-0.5 block">Lender & builder re-organization</span>
+                  </div>
+                  <span class="text-sm font-extrabold text-slate-900" id="val-bk-ch11">700</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-3xs text-slate-400 font-medium">
+              <span>Data source: Administrative Office of the U.S. Courts</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- State-Wise Delinquency & Default Heatmap -->
+        <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col gap-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="map" class="text-brand-600 w-4.5 h-4.5"></i>
+                State-Wise Delinquency & Servicing Metrics
+              </h3>
+              <p class="text-slate-500 text-xs mt-0.5">Live servicing statistics and delinquency counts across high-volume states, adjusted dynamically.</p>
+              <p id="state-list-status" class="text-[10px] text-slate-400 font-semibold mt-1">Showing top 5 states by servicing volume. Search to find others.</p>
+            </div>
+            
+            <!-- Search bar -->
+            <div class="relative w-full sm:w-72">
+              <input type="text" id="state-search-input" placeholder="Search state (e.g. Florida, CA)..." oninput="filterStates()" 
+                class="w-full bg-slate-50 border border-slate-200/80 rounded-xl py-2 pl-9 pr-4 text-xs focus:outline-none focus:border-brand-500 text-slate-900 placeholder-slate-400">
+              <i data-lucide="search" class="absolute left-3.5 top-2.5 w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+          </div>
+
+          <!-- State Cards Container Grid -->
+          <div id="state-delinquencies-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated dynamically in credit_risk.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: M&A & CONSOLIDATION TRACKER -->
+      <section id="screen-ma" class="hidden space-y-6">
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
+            <i data-lucide="shuffle" class="text-brand-600 w-6 h-6"></i>
+            M&A and Lender Consolidation
+          </h2>
+          <p class="text-slate-500 text-xs md:text-sm">Track industry mergers, acquisitions, non-bank lender closures, and shifting depository bank market share indices in originations.</p>
+        </div>
+
+        <!-- M&A Layout grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Consolidation Alerts Feed -->
+          <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[480px]">
+            <div>
+              <div class="flex justify-between items-center mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="briefcase" class="text-brand-600 w-4.5 h-4.5"></i>
+                    Merger & Acquisition Alerts Feed
+                  </h3>
+                  <p class="text-slate-500 text-xs mt-0.5">Corporate restructuring alerts in the retail and wholesale originator space</p>
+                </div>
+                <button onclick="refreshMALog()" class="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-50">
+                  <i data-lucide="refresh-cw" class="w-4 h-4" id="ma-refresh-icon"></i>
+                </button>
+              </div>
+
+              <!-- Alerts List -->
+              <div class="space-y-3.5 overflow-y-auto max-h-[320px] pr-1" id="ma-alerts-container">
+                <!-- Rendered dynamically in ma_tracker.js -->
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-3xs text-slate-400 font-medium">
+              <span>Real-time news monitoring feed</span>
+              <span class="text-brand-600 font-bold flex items-center gap-1">
+                <span class="w-1 h-1 rounded-full bg-brand-500 animate-ping"></span> Live Updates
+              </span>
+            </div>
+          </div>
+
+          <!-- Market Share & Consolidation Indexes -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[480px]">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i data-lucide="pie-chart" class="text-brand-600 w-4.5 h-4.5"></i>
+                Industry Consolidation Index
+              </h3>
+              <p class="text-slate-500 text-xs mb-5">Depository banks vs. Independent Mortgage Banks (IMBs) origination market shares.</p>
+
+              <!-- Market Share Progress Bars -->
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-2xs font-semibold mb-1">
+                    <span class="text-slate-800">Independent Mortgage Banks (IMBs)</span>
+                    <span id="val-imb-share" class="font-bold text-slate-950">58%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="bar-imb-share" class="h-full bg-brand-500 rounded-full" style="width: 58%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-2xs font-semibold mb-1">
+                    <span class="text-slate-800">Depository Banks (Commercial/Savings)</span>
+                    <span id="val-depository-share" class="font-bold text-slate-950">42%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="bar-depository-share" class="h-full bg-emerald-500 rounded-full" style="width: 42%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric parameters -->
+              <div class="mt-8 space-y-4">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-500">Total Mergers Tracked (Q1-Q2 2026)</span>
+                  <span class="text-slate-900 font-extrabold text-sm" id="ma-total-count">24 Deals</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-500">M&A Consolidation Rate</span>
+                  <span class="text-rose-600 font-extrabold text-sm" id="ma-consolidation-level">Accelerated</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk Engine Consolidation Summary -->
+            <div class="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 flex items-start gap-2.5">
+              <div class="p-1 rounded bg-brand-500/10 text-brand-700">
+                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-brand-600"></i>
+              </div>
+              <div>
+                <h4 class="text-2xs font-bold text-brand-850">M&A Advisory Projections</h4>
+                <p class="text-3xs text-slate-500 mt-1 leading-relaxed">Depository institutions are leveraging low valuations to acquire retail IMB branches. Standard projection models expect depository share to pass 45% by year-end.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: COMPANY RESEARCH -->
+      <section id="screen-research" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div class="flex flex-col gap-1">
+            <h2 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2.5">
+              <i data-lucide="search" class="text-brand-600 w-6 h-6"></i>
+              Company Research & Financials
+            </h2>
+            <p class="text-slate-500 text-xs md:text-sm">In-depth corporate profiles, active staff counts, key focus areas, and financial history logs of major U.S. mortgage lenders.</p>
+          </div>
+          
+          <!-- Company Select Dropdown -->
+          <div class="relative w-full sm:w-64">
+            <select id="company-selector" onchange="onCompanySelect()" class="w-full bg-white border border-slate-200 rounded-xl py-2 px-4 text-xs font-semibold focus:outline-none focus:border-brand-500 text-slate-900 shadow-sm">
+              <!-- Filled dynamically in company_research.js -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Grid Layout: Profile left, Financials/Ops right -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Left Column: Profile Card & Focus Areas -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[380px]">
+            <div>
+              <div class="flex items-center gap-3.5 border-b border-slate-100 pb-3 mb-4">
+                <div id="company-logo-badge" class="w-10 h-10 rounded-xl bg-brand-500 text-white font-extrabold flex items-center justify-center text-sm shadow-md shadow-brand-500/10">
+                  RM
+                </div>
+                <div>
+                  <h3 id="company-name" class="text-base font-bold text-slate-900">Rocket Mortgage</h3>
+                  <span id="company-hq" class="text-3xs text-slate-500 font-semibold uppercase tracking-wider">Detroit, MI</span>
+                </div>
+              </div>
+
+              <!-- General Profile Info -->
+              <div class="space-y-3 text-xs mb-6">
+                <div class="flex justify-between">
+                  <span class="text-slate-500 font-semibold">Chief Executive</span>
+                  <span id="company-ceo" class="text-slate-800 font-bold">Varun Krishna</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 font-semibold">Founding Year</span>
+                  <span id="company-founded" class="text-slate-800 font-bold">1985</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 font-semibold">Ownership Type</span>
+                  <span id="company-ownership" class="text-slate-800 font-bold">Public (NYSE: RKT)</span>
+                </div>
+              </div>
+
+              <hr class="border-slate-100 my-4">
+
+              <!-- Key Focus Areas -->
+              <div class="mb-4">
+                <span class="text-3xs text-slate-400 font-bold uppercase tracking-wider block mb-2">Primary Focus Areas</span>
+                <ul id="company-focus-list" class="space-y-1.5 text-xs text-slate-600 font-medium">
+                  <!-- Filled dynamically -->
+                </ul>
+              </div>
+
+              <!-- Core Strengths -->
+              <div class="mt-4">
+                <span class="text-3xs text-slate-400 font-bold uppercase tracking-wider block mb-2">Core Strengths</span>
+                <ul id="company-strengths-list" class="space-y-1.5 text-xs text-slate-600 font-medium">
+                  <!-- Filled dynamically -->
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 text-3xs text-slate-400 font-medium flex items-center justify-between">
+              <span>SEC Financial Reporting 10-K Data</span>
+              <i data-lucide="verified" class="w-3.5 h-3.5 text-brand-500"></i>
+            </div>
+          </div>
+
+          <!-- Middle Column: Financial Performance -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[380px]">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider text-slate-500 font-bold mb-4">Core Financial Standing</h3>
+              
+              <div class="space-y-4">
+                <!-- Origination Volume -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Origination Volume</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block">Total loans funded (Annual)</span>
+                  </div>
+                  <span id="company-volume" class="text-sm font-black text-slate-900">$120.4B</span>
+                </div>
+                <!-- Net Income -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Net Profit/Loss</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block">Net earnings after adjustments</span>
+                  </div>
+                  <span id="company-profit" class="text-sm font-black text-slate-900">$1.2B</span>
+                </div>
+                <!-- Servicing Portfolio -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Servicing Portfolio (MSR)</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block">Total loans serviced size</span>
+                  </div>
+                  <span id="company-servicing" class="text-sm font-black text-slate-900">$450.0B</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-brand-50 border border-brand-100 flex items-start gap-2.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 text-brand-600 mt-0.5"></i>
+              <div>
+                <span class="text-3xs text-brand-850 font-bold block uppercase">Secondary Market Rating</span>
+                <p id="company-market-rating" class="text-3xs text-slate-500 mt-0.5 leading-relaxed">Stable liquidity rating supported by robust servicing portfolios asset cushions.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Operations & Capacity -->
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between min-h-[380px]">
+            <div>
+              <h3 class="text-xs uppercase tracking-wider text-slate-500 font-bold mb-4">Operational Footprint</h3>
+              
+              <div class="space-y-4">
+                <!-- Employee Count -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Active Employee Count</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block">Staffing levels across regions</span>
+                  </div>
+                  <span id="company-employees" class="text-sm font-black text-slate-900">14,500</span>
+                </div>
+                <!-- Licensed States -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Licensed Jurisdictions</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block">Active states permissions</span>
+                  </div>
+                  <span id="company-licenses" class="text-sm font-black text-slate-900">50 States</span>
+                </div>
+                <!-- Branch counts -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Retail Branches</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block">Physical office footprints</span>
+                  </div>
+                  <span id="company-branches" class="text-sm font-black text-slate-900">120 Locations</span>
+                </div>
+                <!-- Outsourcing Status -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/60 flex justify-between items-center">
+                  <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Outsourcing Status</span>
+                    <span class="text-3xs text-slate-400 font-medium mt-0.5 block" id="company-outsourcing-desc">Domestic operations focused</span>
+                  </div>
+                  <span id="company-outsourcing" class="text-xs font-black text-brand-600 ml-4 whitespace-nowrap">Domestic Focused</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center text-3xs text-slate-550 border-t border-slate-100 pt-3">
+              <span>NMLS System Checked</span>
+              <span id="company-nmls" class="font-bold text-slate-700">NMLS ID: #3030</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Year Origination Volumes trends charts -->
+        <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="text-brand-600 w-4.5 h-4.5"></i>
+              Origination Volume Historical Trend (Purchase vs. Refi)
+            </h3>
+            <p class="text-slate-500 text-xs mt-0.5">3-Year funding trajectory comparing Purchase loans to Refinance volumes</p>
+          </div>
+
+          <div class="h-64 relative">
+            <canvas id="companyTrendChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Core Javascript files -->
+  <script src="app.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="credit_risk.js"></script>
+  <script src="ma_tracker.js"></script>
+  <script src="company_research.js"></script>
+</body>
+</html>
